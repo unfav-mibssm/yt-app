@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+  html, body { margin:0; padding:0; width:100%; height:100%; background:#000; overflow:hidden; }
+  #player { position:absolute; top:0; left:0; width:100%; height:100%; border:0; }
+</style>
+</head>
+<body>
+<div id="player"></div>
+<script>
+// ES5 only: the WebView on Android 4.4 is very old.
+var player = null, ready = false, tick = null;
+
+function report() {
+  try {
+    if (!ready) return;
+    var d = player.getDuration(), c = player.getCurrentTime();
+    Android.onTime(c || 0, d || 0);
+  } catch (e) {}
+}
+
+function onYouTubeIframeAPIReady() {
+  try {
+    player = new YT.Player('player', {
+      width: '100%', height: '100%',
+      videoId: '__VIDEO_ID__',
+      playerVars: {
+        autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1,
+        iv_load_policy: 3, modestbranding: 1, cc_load_policy: 0,
+        enablejsapi: 1, origin: '__ORIGIN__'
+      },
+      events: {
+        onReady: function (e) {
+          ready = true;
+          Android.onReady();
+          try { e.target.playVideo(); } catch (x) {}
+          if (!tick) tick = setInterval(report, 500);
+        },
+        onStateChange: function (e) { Android.onState(e.data); },
+        onError: function (e) { Android.onError(e.data); }
+      }
+    });
+  } catch (err) {
+    Android.onError(-2);
+  }
+}
+
+function cmdPlay()  { if (ready) player.playVideo(); }
+function cmdPause() { if (ready) player.pauseVideo(); }
+function cmdSeek(s) { if (ready) player.seekTo(s, true); }
+function cmdLoad(id){ if (ready) player.loadVideoById(id); }
+
+// Captions: the IFrame API has no documented caption-track API. These calls use the
+// "captions" module that the player exposes; they may return nothing on some videos.
+function cmdTracks() {
+  if (!ready) return;
+  try { player.loadModule('captions'); } catch (e) {}
+  setTimeout(function () {
+    var t = [], out = [];
+    try { t = player.getOption('captions', 'tracklist') || []; } catch (e) {}
+    for (var i = 0; i < t.length; i++) {
+      out.push({ code: t[i].languageCode, name: t[i].displayName || t[i].languageName || t[i].languageCode });
+    }
+    Android.onTracks(JSON.stringify(out));
+  }, 800);
+}
+function cmdSetTrack(code) {
+  try { player.loadModule('captions'); player.setOption('captions', 'track', { languageCode: code }); } catch (e) {}
+}
+function cmdCaptionsOff() {
+  try { player.unloadModule('captions'); } catch (e) {}
+}
+
+var s = document.createElement('script');
+s.src = 'https://www.youtube.com/iframe_api';
+s.onerror = function () { Android.onError(-1); };
+document.head.appendChild(s);
+</script>
+</body>
+</html>
