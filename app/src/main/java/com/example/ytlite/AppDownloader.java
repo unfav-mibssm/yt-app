@@ -65,10 +65,10 @@ public final class AppDownloader extends Downloader {
                 in.close();
                 body = new String(out.toByteArray(), "UTF-8");
             }
-                        if (request.url().contains("/youtubei/") && body.trim().startsWith("<")) {
-                String sn = body.length() > 200 ? body.substring(0, 200) : body;
-                throw new IOException("HTTP " + code + " from YouTube: " + sn.replace('\n', ' '));
-                        }
+            if (request.url().contains("/youtubei/") && body.trim().startsWith("<")) {
+                throw new IOException("HTTP " + code + " from YouTube [tls:" + Http.tlsMode + ", android "
+                        + android.os.Build.VERSION.SDK_INT + "]: " + readable(body));
+            }
             Map<String, List<String>> headers = new HashMap<String, List<String>>();
             for (Map.Entry<String, List<String>> e : c.getHeaderFields().entrySet()) {
                 if (e.getKey() != null) headers.put(e.getKey(), new ArrayList<String>(e.getValue()));
@@ -77,5 +77,14 @@ public final class AppDownloader extends Downloader {
         } finally {
             c.disconnect();
         }
+    }
+
+    /** Turns an HTML error page into a short plain-text message. */
+    private static String readable(String html) {
+        String t = html.replaceAll("(?is)<style.*?</style>", " ")
+                .replaceAll("(?is)<script.*?</script>", " ")
+                .replaceAll("(?is)<[^>]*>", " ")
+                .replaceAll("\\s+", " ").trim();
+        return t.length() > 260 ? t.substring(0, 260) : t;
     }
 }
