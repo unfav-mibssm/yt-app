@@ -13,7 +13,6 @@ android {
         versionCode 2
         versionName '2.0'
         multiDexEnabled true
-        // Most Android 4.4 TVs are 32-bit ARM. Dropping other ABIs is not needed (no native code), kept simple.
     }
 
     compileOptions {
@@ -43,7 +42,7 @@ android {
 
 dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.2'
-    implementation 'com.android.support:multidex:1.0.3'
+    implementation 'androidx.multidex:multidex:2.0.1'
     // Finds the real video/audio/subtitle streams (same library the NewPipe app uses).
     implementation 'com.github.TeamNewPipe:NewPipeExtractor:v0.27.1'
     // Native player: handles separate video + audio files, which is how 480p-1080p is delivered.
