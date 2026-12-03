@@ -43,6 +43,7 @@ android {
 dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.2'
     implementation 'androidx.multidex:multidex:2.0.1'
+    implementation 'org.conscrypt:conscrypt-android:2.5.3'
     // Finds the real video/audio/subtitle streams (same library the NewPipe app uses).
     implementation 'com.github.TeamNewPipe:NewPipeExtractor:v0.27.1'
     // Native player: handles separate video + audio files, which is how 480p-1080p is delivered.
