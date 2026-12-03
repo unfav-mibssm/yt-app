@@ -20,7 +20,7 @@ public class LiteApp extends Application {
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(base);
-        android.support.multidex.MultiDex.install(this);
+        androidx.multidex.MultiDex.install(this);
     }
 
     @Override
