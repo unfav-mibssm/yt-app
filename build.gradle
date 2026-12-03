@@ -1,4 +1,0 @@
-// AGP 7.4.2 + Gradle 7.6.4 + JDK 17 is a known-good combination for minSdk 19.
-plugins {
-    id 'com.android.application' version '7.4.2' apply false
-}
