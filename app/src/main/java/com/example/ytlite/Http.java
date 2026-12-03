@@ -12,6 +12,7 @@ import java.net.HttpURLConnection;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.net.URL;
+import java.security.Provider;
 
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
@@ -32,6 +33,8 @@ public final class Http {
 
     private static SSLSocketFactory tlsFactory;
     private static boolean tlsTried;
+    /** Shown in error messages so we can see which TLS stack was used. */
+    public static String tlsMode = "system";
 
     private Http() {
     }
@@ -117,11 +120,20 @@ public final class Http {
         if (!tlsTried) {
             tlsTried = true;
             try {
-                SSLContext ctx = SSLContext.getInstance("TLSv1.2");
+                Provider p = org.conscrypt.Conscrypt.newProvider();
+                SSLContext ctx = SSLContext.getInstance("TLS", p);
                 ctx.init(null, null, null);
-                tlsFactory = new Tls12SocketFactory(ctx.getSocketFactory());
-            } catch (Exception e) {
-                tlsFactory = null;
+                tlsFactory = ctx.getSocketFactory();
+                tlsMode = "conscrypt";
+            } catch (Throwable e) {
+                try {
+                    SSLContext ctx = SSLContext.getInstance("TLSv1.2");
+                    ctx.init(null, null, null);
+                    tlsFactory = new Tls12SocketFactory(ctx.getSocketFactory());
+                    tlsMode = "system-tls12";
+                } catch (Exception e2) {
+                    tlsFactory = null;
+                }
             }
         }
         return tlsFactory;
