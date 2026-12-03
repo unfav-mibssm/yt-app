@@ -146,7 +146,7 @@ public final class YouTubeApi {
             case OFFLINE:
                 return "No internet connection.\nCheck the TV's network, then press OK to retry.";
             case NETWORK:
-                return "Could not reach YouTube.\nCheck the connection and the TV's date & time,\nthen press OK to retry.";
+                return "Could not reach YouTube.\n" + e.getMessage() + "\nPress OK to retry.";
             case PARSE:
                 return "YouTube sent an unexpected answer.\nPress OK to retry.";
             default:
