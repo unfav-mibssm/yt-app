@@ -65,6 +65,10 @@ public final class AppDownloader extends Downloader {
                 in.close();
                 body = new String(out.toByteArray(), "UTF-8");
             }
+                        if (request.url().contains("/youtubei/") && body.trim().startsWith("<")) {
+                String sn = body.length() > 200 ? body.substring(0, 200) : body;
+                throw new IOException("HTTP " + code + " from YouTube: " + sn.replace('\n', ' '));
+                        }
             Map<String, List<String>> headers = new HashMap<String, List<String>>();
             for (Map.Entry<String, List<String>> e : c.getHeaderFields().entrySet()) {
                 if (e.getKey() != null) headers.put(e.getKey(), new ArrayList<String>(e.getValue()));
