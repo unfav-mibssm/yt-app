@@ -1,0 +1,5 @@
+// AGP 8.5 + Gradle 8.7 + JDK 17. The NewPipe extractor is compiled for Java 17, so a modern toolchain is needed;
+// the app itself still runs on Android 4.4 (minSdk 19) thanks to desugaring.
+plugins {
+    id 'com.android.application' version '8.5.2' apply false
+}
